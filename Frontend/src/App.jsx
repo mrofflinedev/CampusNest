@@ -1,43 +1,56 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import Houses from "./pages/Houses";
+import CommunityChat from "./pages/CommunityChat";
+
+// Auth
 import StudentLogin from "./pages/auth/StudentLogin";
 import StudentRegister from "./pages/auth/StudentRegister";
 import LandlordLogin from "./pages/auth/LandlordLogin";
 import LandlordRegister from "./pages/auth/LandlordRegister";
 import AdminLogin from "./pages/auth/AdminLogin";
+
+// Dashboards
 import StudentDashboard from "./pages/student/StudentDashboard";
 import LandlordDashboard from "./pages/landlord/LandlordDashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import CommunityChat from "./pages/CommunityChat";
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
       <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/houses" element={<Houses />} />
 
-        {/* Auth */}
-        <Route path="/login/student" element={<StudentLogin />} />
-        <Route path="/register/student" element={<StudentRegister />} />
-        <Route path="/login/landlord" element={<LandlordLogin />} />
-        <Route path="/register/landlord" element={<LandlordRegister />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
+      <div className="flex-1">
+        <Routes>
+          {/* Public */}
+          <Route path="/" element={<Home />} />
+          <Route path="/houses" element={<Houses />} />
+          <Route path="/community-chat" element={<CommunityChat />} />
 
-        {/* Dashboards */}
-        <Route path="/student/dashboard" element={<StudentDashboard />} />
-        <Route path="/landlord/dashboard" element={<LandlordDashboard />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          {/* Student Auth */}
+          <Route path="/login/student" element={<StudentLogin />} />
+          <Route path="/register/student" element={<StudentRegister />} />
 
-        {/* COMMUNITY CHAT - THIS WAS MISSING */}
-        <Route path="/community-chat" element={<CommunityChat />} />
+          {/* Landlord Auth */}
+          <Route path="/login/landlord" element={<LandlordLogin />} />
+          <Route path="/register/landlord" element={<LandlordRegister />} />
 
-        {/* Fallback - if route not found, go home */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          {/* Admin Auth */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+
+          {/* Dashboards */}
+          <Route path="/student/dashboard" element={<StudentDashboard />} />
+          <Route path="/landlord/dashboard" element={<LandlordDashboard />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+
+      <Footer />
     </div>
   );
 }
