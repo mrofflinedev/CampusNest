@@ -1,36 +1,40 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 export default function LandlordRegister() {
+  const [form, setForm] = useState({ username: '', first_name: '', email: '', phone: '', password: '' });
+  const [error, setError] = useState('');
+  const { register } = useAuth();
   const navigate = useNavigate();
-  const { login } = useAuth();
-  const [form, setForm] = useState({ name:"", phone:"", password:"" });
 
-  const handleRegister = (e) => {
-    e.preventDefault();
-    if (!form.name || !form.phone || !form.password) { alert("Fill all fields"); return; }
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-    const saved = JSON.parse(localStorage.getItem("landlords") || "[]");
-    saved.push({ name: form.name, phone: form.phone });
-    localStorage.setItem("landlords", JSON.stringify(saved));
-
-    login({ name: form.name, phone: form.phone, role: "landlord" });
-    alert("Account created! Welcome to CampusNest");
-    navigate("/landlord/dashboard");
+  const handleSubmit = async (e) => {
+    e.preventDefault(); setError('');
+    try {
+      await register({ ...form, role: 'landlord', admission: '' });
+      navigate('/landlord/dashboard');
+    } catch (err) {
+      setError(JSON.stringify(err.response?.data || err.message || 'Registration failed'));
+    }
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white p-6 rounded-xl shadow mt-6">
-      <h1 className="text-2xl font-bold text-center">Register as Landlord</h1>
-      <p className="text-center text-gray-500 text-sm mt-1">List your houses in Homa Bay Town</p>
-      <form onSubmit={handleRegister} className="space-y-3 mt-5">
-        <input placeholder="Full Name" value={form.name} onChange={e=>setForm({...form, name:e.target.value})} className="w-full border p-3 rounded-lg" required />
-        <input type="tel" placeholder="Phone e.g. 0722123456" value={form.phone} onChange={e=>setForm({...form, phone:e.target.value})} className="w-full border p-3 rounded-lg" required />
-        <input type="password" placeholder="Create Password" value={form.password} onChange={e=>setForm({...form, password:e.target.value})} className="w-full border p-3 rounded-lg" required />
-        <button type="submit" className="w-full bg-green-700 text-white py-3 rounded-lg font-bold">Create Landlord Account</button>
+    <div className="container" style={{ paddingTop: 48, paddingBottom: 48, maxWidth: 480 }}>
+      <p className="eyebrow">Join Free • Landlord</p>
+      <h1 style={{ marginTop: 8, fontSize: 36 }}>Create landlord account</h1>
+      <p className="muted" style={{ marginTop: 8 }}>Post your house in Homa Bay and reach 200+ students.</p>
+      <form onSubmit={handleSubmit} className="card card-pad" style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div><label className="label">Full Name</label><input name="first_name" value={form.first_name} onChange={handleChange} required className="input" placeholder="e.g. Mama Njoroge" /></div>
+        <div><label className="label">Username</label><input name="username" value={form.username} onChange={handleChange} required className="input" placeholder="e.g. landlord1" /></div>
+        <div><label className="label">Phone (M-Pesa)</label><input name="phone" value={form.phone} onChange={handleChange} required className="input" placeholder="0712345678" /></div>
+        <div><label className="label">Email</label><input name="email" type="email" value={form.email} onChange={handleChange} className="input" placeholder="you@gmail.com" /></div>
+        <div><label className="label">Password</label><input name="password" type="password" value={form.password} onChange={handleChange} required className="input" placeholder="Min 6 characters" /></div>
+        {error && <p className="error-text">{error}</p>}
+        <button type="submit" className="btn btn-green" style={{ width: '100%' }}>Create Landlord Account →</button>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Already have account? <Link to="/landlord/login" style={{ color: '#1E7A4A', fontWeight: 700 }}>Login</Link></p>
       </form>
-      <p className="text-center mt-4 text-sm">Already have account? <Link to="/login/landlord" className="text-green-700 font-bold">Login</Link></p>
     </div>
   );
 }

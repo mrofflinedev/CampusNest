@@ -1,50 +1,33 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 export default function LandlordLogin() {
-  const navigate = useNavigate();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const { login } = useAuth();
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
+  const navigate = useNavigate();
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (!phone || !password) { alert("Enter phone and password"); return; }
-
-    // For demo: any landlord can login. In real backend we will verify.
-    // Check if registered before
-    const savedUsers = JSON.parse(localStorage.getItem("landlords") || "[]");
-    const found = savedUsers.find(u => u.phone === phone);
-
-    const userData = {
-      name: found?.name || "Landlord",
-      phone,
-      role: "landlord",
-    };
-
-    login(userData);
-    alert("Welcome back, Landlord!");
-    navigate("/landlord/dashboard");
+  const handleSubmit = async (e) => {
+    e.preventDefault(); setError('');
+    try { await login(username, password, 'landlord'); navigate('/landlord/dashboard'); }
+    catch (err) { setError(err.message || 'Login failed'); }
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white p-6 rounded-xl shadow mt-6">
-      <h1 className="text-2xl font-bold text-center">Login as Landlord 🏠</h1>
-      <p className="text-center text-gray-500 text-sm mt-1">Homa Bay Town • Tom Mboya University</p>
-
-      <form onSubmit={handleLogin} className="space-y-3 mt-5">
-        <input type="tel" placeholder="Phone e.g. 0722123456" value={phone} onChange={e=>setPhone(e.target.value)} className="w-full border p-3 rounded-lg" required />
-        <input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} className="w-full border p-3 rounded-lg" required />
-        <button type="submit" className="w-full bg-green-700 text-white py-3 rounded-lg font-bold">Login as Landlord</button>
+    <div className="container" style={{ paddingTop: 48, paddingBottom: 48, maxWidth: 480 }}>
+      <p className="eyebrow">Welcome back • Landlord</p>
+      <h1 style={{ marginTop: 8, fontSize: 36 }}>Landlord Login 🏠</h1>
+      <p className="muted" style={{ marginTop: 8 }}>List your house, get bookings from students, no brokers.</p>
+      <form onSubmit={handleSubmit} className="card card-pad" style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div><label className="label">Username</label><input value={username} onChange={e => setUsername(e.target.value)} required className="input" placeholder="e.g. landlord1" /></div>
+        <div><label className="label">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} required className="input" placeholder="••••••••" /></div>
+        {error && <p className="error-text">{error}</p>}
+        <button type="submit" className="btn btn-green" style={{ width: '100%' }}>Login as Landlord →</button>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>No account? <Link to="/landlord/register" style={{ color: '#1E7A4A', fontWeight: 700 }}>Register as Landlord</Link></p>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Are you a student? <Link to="/student/login" style={{ color: '#2547F4', fontWeight: 700 }}>Student Login →</Link></p>
       </form>
-
-      <div className="text-center mt-4 text-sm space-y-1">
-        <p>No account? <Link to="/register/landlord" className="text-green-700 font-bold">Register as Landlord</Link></p>
-        <p><Link to="/login/student" className="text-blue-600">Login as Student instead</Link></p>
-      </div>
-
-      <p className="text-center text-xs text-gray-400 mt-4">Demo: Use any phone + any password to login</p>
     </div>
   );
 }

@@ -1,35 +1,80 @@
-import { useParams, Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
 
 export default function HouseDetails() {
   const { id } = useParams();
   const [house, setHouse] = useState(null);
+  const [phone, setPhone] = useState('');
+  const [mpesaCode, setMpesaCode] = useState('');
+  const [bookingId, setBookingId] = useState(null);
+  const [msg, setMsg] = useState('');
+  const [step, setStep] = useState(1);
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const all = JSON.parse(localStorage.getItem("allHouses") || "[]");
-    const defaults = [
-      { id: 1, title: "Bedsitter - Makongeni", rent: 5000, location: "Makongeni", type: "Bedsitter", description: "Water 24/7, WiFi available, Security, Near gate.", image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800" },
-      { id: 2, title: "Single Room - Sofia Estate", rent: 3500, location: "Sofia", type: "Single Room", description: "Quiet, water available, near main road.", image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800" },
-      { id: 3, title: "1 Bedroom - Macedonia", rent: 8000, location: "Macedonia", type: "1 Bedroom", description: "Spacious, parking, WiFi, security.", image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800" },
-      { id: 4, title: "Bedsitter - Shauri Yako", rent: 4500, location: "Shauri Yako", type: "Bedsitter", description: "New building, water & tokens.", image: "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800" },
-    ];
-    const found = [...defaults, ...all].find(h => String(h.id) === String(id));
-    setHouse(found);
-  }, [id]);
+  useEffect(() => { api.get(`/houses/${id}/`).then(res => setHouse(res.data)); }, [id]);
 
-  if (!house) return <p className="text-center py-10">House not found. <Link to="/houses" className="text-green-700 font-bold">Back to Houses</Link></p>;
+  const handleBook = async () => {
+    if (!user) { navigate('/student/login'); return; }
+    try {
+      const res = await api.post('/bookings/', { house: parseInt(id), student_phone: phone || user.phone || '', status: 'Pending', landlord_till: house.landlord_till || '', payment_status: 'Unpaid' });
+      setBookingId(res.data.id);
+      setStep(2);
+      setMsg('Booking created! Now pay below.');
+    } catch (err) { setMsg('Booking failed: ' + JSON.stringify(err.response?.data || err.message)); }
+  };
+
+  const handlePaid = async () => {
+    if (!mpesaCode.trim()) { setMsg('Enter your M-Pesa code, e.g. QK7X...'); return; }
+    try {
+      await api.patch(`/bookings/${bookingId}/`, { mpesa_code: mpesaCode.toUpperCase(), payment_status: 'PendingVerification' });
+      setMsg('✅ Code sent! Landlord will verify your payment.');
+    } catch { setMsg('Failed to send code'); }
+  };
+
+  if (!house) return <div className="container" style={{ padding: 40 }}>Loading...</div>;
 
   return (
-    <div className="max-w-3xl mx-auto bg-white rounded-xl shadow overflow-hidden">
-      <img src={house.image} className="w-full h-72 object-cover" alt="" />
-      <div className="p-6">
-        <h1 className="text-2xl font-bold">{house.title}</h1>
-        <p className="text-gray-500">{house.location} • {house.type}</p>
-        <p className="text-2xl font-bold text-green-700 mt-2">Ksh {house.rent} / month</p>
-        <p className="mt-4 text-gray-700">{house.description || "No description provided."}</p>
-        <div className="flex gap-3 mt-6">
-          <button onClick={() => alert("Booking request sent! Landlord will contact you.")} className="bg-green-700 text-white px-5 py-3 rounded-lg font-bold flex-1">Book This House</button>
-          <Link to="/houses" className="bg-gray-200 px-5 py-3 rounded-lg font-bold">Back</Link>
+    <div className="container" style={{ paddingTop: 32, paddingBottom: 48 }}>
+      <Link to="/houses" className="btn btn-link">← Back to houses</Link>
+      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.6fr', gap: 24, marginTop: 16 }} className="house-detail-grid">
+        <div>
+          <img src={house.image} alt={house.title} style={{ width: '100%', height: 340, objectFit: 'cover', borderRadius: 14 }} />
+          <h1 style={{ marginTop: 16, fontSize: 34 }}>{house.title}</h1>
+          <p className="muted">{house.location} • {house.bedrooms} • Landlord: <b style={{ color: '#0F2A2E' }}>{house.owner_name}</b></p>
+          <hr className="hr" />
+          <h3>About</h3><p>{house.desc}</p>
+        </div>
+        <div>
+          {step === 1 && (
+            <div className="card card-pad" style={{ position: 'sticky', top: 84 }}>
+              <span className="pill" style={{ background: '#FFF4C4', color: '#0F2A2E', fontSize: 14, padding: '8px 14px' }}>KSH {house.price?.toLocaleString()} / month</span>
+              <hr className="hr" />
+              <label className="label">Your Phone</label>
+              <input placeholder="0712345678" value={phone} onChange={e => setPhone(e.target.value)} className="input" />
+              <button onClick={handleBook} className="btn btn-green" style={{ width: '100%', marginTop: 12 }}>Request Booking →</button>
+              <button onClick={() => navigate(`/chat?channel=private&to=${house.owner_name}`)} className="btn btn-outline" style={{ width: '100%', marginTop: 8 }}>Chat Landlord 💬</button>
+              {msg && <p style={{ color: '#1E7A4A', fontWeight: 600 }}>{msg}</p>}
+            </div>
+          )}
+          {step === 2 && (
+            <div className="card card-pad" style={{ background: '#FFF4C4', border: '2px solid #FFC91F' }}>
+              <p className="eyebrow">Step 2 • Pay Landlord Directly</p>
+              <h3 style={{ marginTop: 8 }}>Pay KSH {house.price?.toLocaleString()}</h3>
+              <div style={{ background: 'white', borderRadius: 10, padding: 14, marginTop: 12 }}>
+                <p style={{ margin: 0 }}>To Till: <b style={{ fontSize: 18 }}>{house.landlord_till || house.landlord_phone || 'Ask landlord in chat'}</b></p>
+                <p className="muted" style={{ margin: 0 }}>Name: {house.landlord_mpesa_name || house.owner_name}</p>
+                <p className="muted" style={{ margin: '6px 0 0', fontSize: 12 }}>M-Pesa → Buy Goods → Enter Till → Amount → PIN</p>
+              </div>
+              <label className="label" style={{ marginTop: 14 }}>M-Pesa Code (from SMS)</label>
+              <input placeholder="e.g. QK7X8Y..." value={mpesaCode} onChange={e => setMpesaCode(e.target.value)} className="input" style={{ textTransform: 'uppercase' }} />
+              <button onClick={handlePaid} className="btn btn-green" style={{ width: '100%', marginTop: 10 }}>I Have Paid →</button>
+              <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>Landlord will verify your code and confirm booking.</p>
+              {msg && <p style={{ color: '#1E7A4A', fontWeight: 600 }}>{msg}</p>}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+env/
+db.sqlite3
+media/
+*.sqlite3
+
+# Node
+node_modules/
+Frontend/dist/
+Frontend/build/
+Frontend/.env
+Backend/.env
+.env
+
+# OS
+.DS_Store

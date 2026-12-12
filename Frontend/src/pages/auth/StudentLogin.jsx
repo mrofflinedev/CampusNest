@@ -1,110 +1,34 @@
-
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import api from '../../api/axios';
+import { useAuth } from '../../context/AuthContext';
 
 export default function StudentLogin() {
-  const navigate = useNavigate();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const { login } = useAuth();
-  const [admission, setAdmission] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-
-    if (!admission || !password) {
-      alert("Enter Admission Number and Password");
-      return;
-    }
-
-    // Check if student registered before
-    const savedStudents = JSON.parse(localStorage.getItem("students") || "[]");
-    const found = savedStudents.find(
-      (s) => s.admission.toLowerCase() === admission.toLowerCase()
-    );
-
-    const userData = {
-      name: found?.name || `Student ${admission}`,
-      admission: admission.toUpperCase(),
-      role: "student",
-    };
-
-    login(userData);
-    alert(`Karibu, ${userData.name}!`);
-    navigate("/student/dashboard");
+  const handleSubmit = async (e) => {
+    e.preventDefault(); setError('');
+    try { await login(username, password, 'student'); navigate('/student/dashboard'); }
+    catch (err) { setError(err.message || 'Login failed'); }
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white p-6 rounded-xl shadow mt-6">
-      <h1 className="text-2xl font-bold text-center">Login as Student 🎓</h1>
-      <p className="text-center text-gray-500 text-sm mt-1">
-        Tom Mboya University • Homa Bay Town
-      </p>
-
-      <form onSubmit={handleLogin} className="space-y-3 mt-5">
-        <div>
-          <label className="block text-sm font-bold mb-1">Admission Number</label>
-          <input
-            type="text"
-            placeholder="e.g. TMU/B/001/24"
-            value={admission}
-            onChange={(e) => setAdmission(e.target.value)}
-            className="w-full border p-3 rounded-lg"
-            required
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-bold mb-1">Password</label>
-          <div className="relative">
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full border p-3 rounded-lg pr-12"
-              required
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-3 text-sm text-gray-500"
-            >
-              {showPassword ? "Hide" : "Show"}
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          className="w-full bg-green-700 text-white py-3 rounded-lg font-bold hover:bg-green-800"
-        >
-          Login as Student
-        </button>
+    <div className="container" style={{ paddingTop: 48, paddingBottom: 48, maxWidth: 480 }}>
+      <p className="eyebrow">Welcome back • Student</p>
+      <h1 style={{ marginTop: 8, fontSize: 36 }}>Login to CampusNest</h1>
+      <p className="muted" style={{ marginTop: 8 }}>Find your room in Homa Bay in 3 taps.</p>
+      <form onSubmit={handleSubmit} className="card card-pad" style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div><label className="label">Username</label><input value={username} onChange={e => setUsername(e.target.value)} required className="input" placeholder="e.g. collins" /></div>
+        <div><label className="label">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} required className="input" placeholder="••••••••" /></div>
+        {error && <p className="error-text">{error}</p>}
+        <button type="submit" className="btn btn-blue" style={{ width: '100%' }}>Login →</button>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>No account? <Link to="/student/register" style={{ color: '#2547F4', fontWeight: 700 }}>Create one free</Link></p>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Are you a landlord? <Link to="/landlord/login" style={{ color: '#2547F4', fontWeight: 700 }}>Landlord Login →</Link></p>
       </form>
-
-      <div className="text-center mt-5 text-sm space-y-2">
-        <p>
-          No account?{" "}
-          <Link to="/register/student" className="text-green-700 font-bold">
-            Register as Student
-          </Link>
-        </p>
-        <div className="border-t pt-3 flex justify-center gap-4">
-          <Link to="/login/landlord" className="text-blue-600 font-medium">
-            Login as Landlord
-          </Link>
-          <span className="text-gray-300">|</span>
-          <Link to="/admin/login" className="text-gray-600 font-medium">
-            Admin
-          </Link>
-        </div>
-      </div>
-
-      <p className="text-center text-xs text-gray-400 mt-4">
-        Demo: Use any Admission No + any password to login
-      </p>
     </div>
   );
 }

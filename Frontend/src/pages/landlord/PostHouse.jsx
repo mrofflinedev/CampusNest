@@ -1,37 +1,55 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
 
 export default function PostHouse() {
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ title:"", rent:"", location:"Sofia", type:"Bedsitter", description:"", image:"" });
+  const [form, setForm] = useState({ title: '', location: 'Homa Bay Town', price: '', bedrooms: '1 Bedroom', desc: '', image: '' });
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
 
-  const submit = (e) => {
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newHouse = { id: Date.now(), ...form, rent: Number(form.rent), status: "pending", views: 0, createdAt: new Date().toISOString() };
-    const saved = JSON.parse(localStorage.getItem("myHouses") || "[]");
-    saved.push(newHouse);
-    localStorage.setItem("myHouses", JSON.stringify(saved));
-    // Also add to global houses list for students to see
-    const all = JSON.parse(localStorage.getItem("allHouses") || "[]");
-    all.push(newHouse);
-    localStorage.setItem("allHouses", JSON.stringify(all));
-    alert("House posted! Waiting for Admin approval.");
-    navigate("/landlord/my-houses");
+    setError(''); setMsg('');
+    try {
+      await api.post('/houses/', {
+        ...form,
+        price: parseInt(form.price),
+        owner_name: user?.first_name || user?.username || 'Landlord',
+        status: 'Pending',
+        image: form.image || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800',
+      });
+      setMsg('House submitted! Waiting for Admin approval ✅');
+      setTimeout(() => navigate('/landlord/dashboard'), 1500);
+    } catch (err) {
+      setError('Failed: ' + JSON.stringify(err.response?.data || err.message));
+    }
   };
 
+  if (!user) return <div className="container" style={{ padding: 40 }}><h2>Post a House</h2><p className="muted">Please login as Landlord to post a house.</p><Link to="/landlord/login" className="btn btn-blue" style={{ marginTop: 12 }}>Login as Landlord</Link></div>;
+
   return (
-    <div className="max-w-2xl mx-auto bg-white p-6 rounded-xl shadow">
-      <h1 className="text-2xl font-bold">Post New House</h1>
-      <form onSubmit={submit} className="space-y-3 mt-4">
-        <input placeholder="Title e.g. Bedsitter near Tom Mboya Gate" onChange={e=>setForm({...form, title:e.target.value})} className="w-full border p-3 rounded" required />
-        <div className="grid grid-cols-2 gap-3">
-          <input type="number" placeholder="Rent Ksh" onChange={e=>setForm({...form, rent:e.target.value})} className="border p-3 rounded" required />
-          <select onChange={e=>setForm({...form, type:e.target.value})} className="border p-3 rounded"><option>Bedsitter</option><option>Single Room</option><option>1 Bedroom</option><option>2 Bedroom</option><option>Hostel</option></select>
+    <div className="container" style={{ paddingTop: 32, paddingBottom: 48, maxWidth: 620 }}>
+      <p className="eyebrow">Landlord • List Your House</p>
+      <h1 style={{ marginTop: 8, fontSize: 36 }}>Post a House</h1>
+      <p className="muted" style={{ marginTop: 8 }}>Hi {user.first_name || user.username} — your house goes to Admin for approval before students see it.</p>
+
+      <form onSubmit={handleSubmit} className="card card-pad" style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div><label className="label">House Title</label><input name="title" placeholder="e.g. Sunshine Bedsitter" value={form.title} onChange={handleChange} required className="input" /></div>
+        <div><label className="label">Location</label><input name="location" placeholder="Homa Bay Town" value={form.location} onChange={handleChange} required className="input" /></div>
+        <div className="grid-2">
+          <div><label className="label">Price per month (KSH)</label><input name="price" type="number" placeholder="8500" value={form.price} onChange={handleChange} required className="input" /></div>
+          <div><label className="label">Type</label><select name="bedrooms" value={form.bedrooms} onChange={handleChange} className="input"><option>Single Room</option><option>1 Bedroom</option><option>2 Bedroom</option><option>Bedsitter</option></select></div>
         </div>
-        <select onChange={e=>setForm({...form, location:e.target.value})} className="w-full border p-3 rounded"><option>Sofia</option><option>Shauri Yako</option><option>Tom Mboya</option><option>Milimani</option><option>Kapsoya</option><option>Elgon View</option></select>
-        <input placeholder="Image URL (paste link) - optional" onChange={e=>setForm({...form, image:e.target.value})} className="w-full border p-3 rounded" />
-        <textarea placeholder="Description - water, wifi, security..." onChange={e=>setForm({...form, description:e.target.value})} className="w-full border p-3 rounded" rows="4" />
-        <button className="w-full bg-green-700 text-white py-3 rounded font-bold">Post House</button>
+        <div><label className="label">Description</label><textarea name="desc" placeholder="Water, WiFi, distance to campus, deposit..." value={form.desc} onChange={handleChange} className="input" style={{ minHeight: 90 }} /></div>
+        <div><label className="label">Image URL (optional)</label><input name="image" placeholder="https://... or leave blank for default" value={form.image} onChange={handleChange} className="input" /><p className="muted" style={{ fontSize: 12 }}>Tip: Upload to Google Drive / Imgur and paste link.</p></div>
+        {msg && <p style={{ color: '#1E7A4A', fontWeight: 600 }}>{msg}</p>}
+        {error && <p className="error-text">{error}</p>}
+        <button type="submit" className="btn btn-blue" style={{ width: '100%' }}>Submit for Approval →</button>
       </form>
     </div>
   );

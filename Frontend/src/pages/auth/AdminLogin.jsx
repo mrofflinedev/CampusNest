@@ -1,44 +1,31 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 export default function AdminLogin() {
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const submit = (e) => {
-    e.preventDefault();
-    // Demo login - later we check real admin from backend
-    if (form.email === "admin@campusnest.com" && form.password === "admin123") {
-      login({ name: "Admin", role: "admin", email: form.email, status: "approved" });
-      navigate("/admin");
-    } else {
-      alert("Wrong admin email or password. Try: admin@campusnest.com / admin123");
-    }
+  const handleSubmit = async (e) => {
+    e.preventDefault(); setError('');
+    try { await login(username, password, 'admin'); navigate('/admin/dashboard'); }
+    catch (err) { setError(err.message || 'Login failed — are you admin?'); }
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white p-6 rounded-xl shadow">
-      <h1 className="text-2xl font-bold">Admin Login</h1>
-      <p className="text-sm text-gray-500 mt-1">Demo: admin@campusnest.com / admin123</p>
-      <form onSubmit={submit} className="space-y-3 mt-4">
-        <input
-          placeholder="Admin Email"
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-          className="w-full border p-3 rounded"
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-          className="w-full border p-3 rounded"
-          required
-        />
-        <button className="w-full bg-red-700 text-white py-3 rounded font-bold">
-          Login as Admin
-        </button>
+    <div className="container" style={{ paddingTop: 48, paddingBottom: 48, maxWidth: 480 }}>
+      <p className="eyebrow">Admin Only • CampusNest</p>
+      <h1 style={{ marginTop: 8, fontSize: 36 }}>Admin Login 🛡️</h1>
+      <p className="muted" style={{ marginTop: 8 }}>Approve houses, manage bookings and users.</p>
+      <form onSubmit={handleSubmit} className="card card-pad" style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div><label className="label">Admin Username</label><input value={username} onChange={e => setUsername(e.target.value)} required className="input" placeholder="admin" /></div>
+        <div><label className="label">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} required className="input" placeholder="••••••••" /></div>
+        {error && <p className="error-text">{error}</p>}
+        <button type="submit" className="btn btn-dark" style={{ width: '100%' }}>Login as Admin →</button>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Not admin? <Link to="/" style={{ color: '#0F2A2E', fontWeight: 700 }}>Go Home</Link></p>
       </form>
     </div>
   );
