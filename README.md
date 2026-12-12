@@ -12,8 +12,6 @@ User Roles & Permissions
 
 Technology Stack
 
-Project Architecture
-
 API Endpoints
 
 Local Development Setup
