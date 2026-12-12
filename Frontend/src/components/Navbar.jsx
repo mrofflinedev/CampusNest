@@ -4,13 +4,13 @@ import { useAuth } from '../context/AuthContext';
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const avatar = user?.profile_pic_url || user?.profile_pic || `https://ui-avatars.com/api/?name=${user?.username || 'User'}&background=0F2A2E&color=fff&bold=true`;
+  const avatar = user?.profile_pic_url || user?.profile_pic || `https://ui-avatars.com/api/?name=${user?.username || 'User'}&background=342F2A&color=fff&bold=true`;
 
   return (
-    <header style={{ background: '#F2EFE8', borderBottom: '1px solid #D8D3C8', position: 'sticky', top: 0, zIndex: 100 }}>
+    <header style={{ background: '#F5F0E7', borderBottom: '1px solid #D9CEBF', position: 'sticky', top: 0, zIndex: 100 }}>
       <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 64 }}>
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800 }}>
-          <span style={{ background: '#FFC91F', width: 28, height: 28, borderRadius: 7, display: 'grid', placeItems: 'center' }}>🏠</span>
+          <span style={{ background: '#C48C4B', width: 28, height: 28, borderRadius: 7, display: 'grid', placeItems: 'center' }}>🏠</span>
           CampusNest
         </Link>
 
@@ -25,7 +25,7 @@ export default function Navbar() {
           {user ? (
             <>
               <Link to="/profile" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <img src={avatar} alt="" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', border: '1px solid #D8D3C8' }} />
+                <img src={avatar} alt="" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover', border: '1px solid #D9CEBF' }} />
                 <span style={{ fontSize: 13, lineHeight: 1.2 }}><b>{user.first_name || user.username}</b><br /><span className="muted" style={{ textTransform: 'capitalize' }}>{user.role}</span></span>
               </Link>
               {user.role === 'admin' ? (

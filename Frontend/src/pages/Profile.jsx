@@ -26,17 +26,17 @@ export default function Profile() {
     } catch { setMsg('Failed to save Till'); }
   };
 
-  const pic = preview || user.profile_pic_url || user.profile_pic || `https://ui-avatars.com/api/?name=${user.username}&background=0F2A2E&color=fff&size=200`;
+  const pic = preview || user.profile_pic_url || user.profile_pic || `https://ui-avatars.com/api/?name=${user.username}&background=342F2A&color=fff&size=200`;
 
   return (
     <div className="container" style={{ paddingTop: 32, paddingBottom: 48, maxWidth: 560, textAlign: 'center' }}>
       <p className="eyebrow">My Profile</p>
       <div className="card card-pad" style={{ marginTop: 20, padding: 28 }}>
-        <img src={pic} alt="" style={{ width: 110, height: 110, borderRadius: '50%', objectFit: 'cover', border: '3px solid #0F2A2E' }} />
+        <img src={pic} alt="" style={{ width: 110, height: 110, borderRadius: '50%', objectFit: 'cover', border: '3px solid #342F2A' }} />
         <h2 style={{ marginTop: 12 }}>{user.first_name || user.username}</h2>
         <p className="muted">@{user.username} • {user.role} • {user.email}</p>
         <label className="btn btn-blue" style={{ marginTop: 12, cursor: 'pointer' }}>📸 Upload Photo<input type="file" accept="image/*" onChange={handleFile} style={{ display: 'none' }} /></label>
-        {msg && <p style={{ color: '#1E7A4A', fontWeight: 600 }}>{msg}</p>}
+        {msg && <p style={{ color: '#5D6B50', fontWeight: 600 }}>{msg}</p>}
       </div>
 
       {user.role === 'landlord' && (

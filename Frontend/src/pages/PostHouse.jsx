@@ -19,7 +19,7 @@ export default function PostHouse() {
       await api.post('/houses/', {
         ...form,
         price: parseInt(form.price),
-        owner_name: user?.first_name || user?.username || 'Landlord',
+        owner_name: [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Landlord',
         status: 'Pending',
         image: form.image || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800',
       });
@@ -47,7 +47,7 @@ export default function PostHouse() {
         </div>
         <div><label className="label">Description</label><textarea name="desc" placeholder="Water, WiFi, distance to campus, deposit..." value={form.desc} onChange={handleChange} className="input" style={{ minHeight: 90 }} /></div>
         <div><label className="label">Image URL (optional)</label><input name="image" placeholder="https://... or leave blank for default" value={form.image} onChange={handleChange} className="input" /><p className="muted" style={{ fontSize: 12 }}>Tip: Upload to Google Drive / Imgur and paste link.</p></div>
-        {msg && <p style={{ color: '#1E7A4A', fontWeight: 600 }}>{msg}</p>}
+        {msg && <p style={{ color: '#5D6B50', fontWeight: 600 }}>{msg}</p>}
         {error && <p className="error-text">{error}</p>}
         <button type="submit" className="btn btn-blue" style={{ width: '100%' }}>Submit for Approval →</button>
       </form>

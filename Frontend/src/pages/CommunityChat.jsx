@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -20,29 +20,39 @@ export default function CommunityChat() {
   const [channel, setChannel] = useState(initialChannel);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
+  const [error, setError] = useState('');
   const bottomRef = useRef(null);
 
-  const loadMessages = () => {
-    api.get(`/messages/?channel=${channel}`).then(res => {
+  const loadMessages = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await api.get(`/messages/?channel=${channel}`);
       let data = res.data;
       if (channel === 'private' && initialTo) {
-        data = data.filter(m => m.receiver_name === initialTo || m.sender_name === initialTo || m.sender_name === user?.username);
+        data = data.filter(m => m.receiver_name === initialTo || m.sender_name === initialTo);
       }
       setMessages(data);
-    }).catch(() => {});
-  };
+      setError('');
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || 'Could not load chat messages.');
+    }
+  }, [channel, initialTo, user]);
 
-  useEffect(() => { loadMessages(); }, [channel]);
-  useEffect(() => { const i = setInterval(loadMessages, 3000); return () => clearInterval(i); }, [channel]);
+  useEffect(() => { loadMessages(); }, [loadMessages]);
+  useEffect(() => { const i = setInterval(loadMessages, 3000); return () => clearInterval(i); }, [loadMessages]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
 
   const handleSend = async (e) => {
     e.preventDefault();
     if (!text.trim()) return;
     if (!user) { alert('Please login to chat'); return; }
-    await api.post('/messages/', { channel, text, receiver_name: channel === 'private' ? initialTo : '' });
-    setText('');
-    loadMessages();
+    try {
+      await api.post('/messages/', { channel, text, receiver_name: channel === 'private' ? initialTo : '' });
+      setText('');
+      await loadMessages();
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || 'Could not send your message.');
+    }
   };
 
   if (!user) return <div className="container" style={{ padding: 40 }}><h2>Community Chat 💬</h2><p className="muted">Please login to join the chat.</p></div>;
@@ -51,7 +61,8 @@ export default function CommunityChat() {
     <div className="container" style={{ paddingTop: 32, paddingBottom: 32 }}>
       <p className="eyebrow">CampusNest Community</p>
       <h1 style={{ marginTop: 8, fontSize: 32 }}>Community Chat</h1>
-      {initialTo && <p className="muted" style={{ marginTop: 8 }}>Private chat with landlord: <b style={{ color: '#0F2A2E' }}>{initialTo}</b></p>}
+      {initialTo && <p className="muted" style={{ marginTop: 8 }}>Private chat with landlord: <b style={{ color: '#342F2A' }}>{initialTo}</b></p>}
+      {error && <p className="error-text" role="alert" style={{ marginTop: 12 }}>{error}</p>}
 
       {/* Channel pills - like filter pills in your image */}
       <div style={{ display: 'flex', gap: 8, marginTop: 20, flexWrap: 'wrap' }}>
@@ -61,9 +72,9 @@ export default function CommunityChat() {
             onClick={() => setChannel(c.id)}
             className="btn"
             style={{
-              background: channel === c.id ? '#0F2A2E' : 'white',
-              color: channel === c.id ? 'white' : '#0F2A2E',
-              border: '1px solid #0F2A2E',
+              background: channel === c.id ? '#342F2A' : 'var(--chalk)',
+              color: channel === c.id ? 'var(--chalk)' : '#342F2A',
+              border: '1px solid #342F2A',
               padding: '8px 16px',
               textTransform: 'capitalize'
             }}
@@ -72,7 +83,7 @@ export default function CommunityChat() {
       </div>
 
       <div className="card" style={{ marginTop: 16, height: 420, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ flex: 1, overflowY: 'auto', padding: 18, background: '#F2EFE8' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: 18, background: '#F5F0E7' }}>
           {messages.length === 0 && (
             <div style={{ textAlign: 'center', paddingTop: 60 }}>
               <h3>No messages in #{channel} yet.</h3>
@@ -80,17 +91,17 @@ export default function CommunityChat() {
             </div>
           )}
           {messages.map(m => {
-            const mine = m.sender_name === user.username;
+            const mine = Number(m.sender_id) === Number(user.id);
             return (
               <div key={m.id} style={{ marginBottom: 12, display: 'flex', justifyContent: mine ? 'flex-end' : 'flex-start', gap: 8 }}>
                 {!mine && (
-                  <img src={m.sender_pic || `https://ui-avatars.com/api/?name=${m.sender_name}&background=0F2A2E&color=fff`} alt="" style={{ width: 30, height: 30, borderRadius: '50%', objectFit: 'cover' }} />
+                  <img src={m.sender_pic || `https://ui-avatars.com/api/?name=${m.sender_name}&background=342F2A&color=fff`} alt="" style={{ width: 30, height: 30, borderRadius: '50%', objectFit: 'cover' }} />
                 )}
                 <div style={{
                   maxWidth: '75%', padding: '10px 14px', borderRadius: 14,
-                  background: mine ? '#2547F4' : 'white',
-                  color: mine ? 'white' : '#0F2A2E',
-                  border: '1px solid #D8D3C8',
+                  background: mine ? '#A45D45' : 'var(--chalk)',
+                  color: mine ? 'var(--chalk)' : '#342F2A',
+                  border: '1px solid #D9CEBF',
                   borderBottomRightRadius: mine ? 4 : 14,
                   borderBottomLeftRadius: mine ? 14 : 4
                 }}>
@@ -103,7 +114,7 @@ export default function CommunityChat() {
           <div ref={bottomRef} />
         </div>
 
-        <form onSubmit={handleSend} style={{ display: 'flex', gap: 8, padding: 12, background: 'white', borderTop: '1px solid #D8D3C8' }}>
+        <form onSubmit={handleSend} style={{ display: 'flex', gap: 8, padding: 12, background: 'var(--chalk)', borderTop: '1px solid #D9CEBF' }}>
           <input value={text} onChange={e => setText(e.target.value)} placeholder={`Message #${channel}...`} className="input" style={{ flex: 1 }} />
           <button type="submit" className="btn btn-blue">Send →</button>
         </form>

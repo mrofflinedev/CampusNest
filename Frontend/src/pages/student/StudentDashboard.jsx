@@ -15,7 +15,7 @@ export default function StudentDashboard() {
     api.get('/resources/').then(r => setResources(r.data));
   }, [user]);
 
-  const avatar = user?.profile_pic_url || user?.profile_pic || `https://ui-avatars.com/api/?name=${user?.username}&background=0F2A2E&color=fff&bold=true`;
+  const avatar = user?.profile_pic_url || user?.profile_pic || `https://ui-avatars.com/api/?name=${user?.username}&background=342F2A&color=fff&bold=true`;
   const activeBooking = bookings.find(b => b.status === 'Approved') || bookings[0];
 
   const paymentPill = (b) => {
@@ -28,7 +28,7 @@ export default function StudentDashboard() {
     <div className="container" style={{ paddingTop: 32, paddingBottom: 48 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-          <img src={avatar} alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '2px solid #0F2A2E' }} />
+          <img src={avatar} alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '2px solid #342F2A' }} />
           <div>
             <p className="eyebrow">Student Dashboard • Tom Mboya University</p>
             <h1 style={{ marginTop: 6, fontSize: 36 }}>Hi {user?.first_name || user?.username} 👋</h1>
@@ -44,7 +44,7 @@ export default function StudentDashboard() {
       <div className="grid-3" style={{ marginTop: 24 }}>
         <div className="card card-pad"><p className="eyebrow">My Bookings</p><h1 style={{ marginTop: 8 }}>{bookings.length}</h1><p className="muted">{activeBooking ? `Latest: ${activeBooking.status}` : 'No bookings yet'}</p></div>
         <div className="card card-pad"><p className="eyebrow">Available Houses</p><h1 style={{ marginTop: 8 }}>{houses.length}</h1><p className="muted">Verified by admin in Homa Bay</p></div>
-        <div className="card card-pad" style={{ background: '#FFC91F' }}><p className="eyebrow" style={{ color: '#0F2A2E' }}>Cheapest Room</p><h1 style={{ marginTop: 8 }}>{houses.length ? `KSH ${Math.min(...houses.map(h => h.price)).toLocaleString()}` : '—'}</h1><p style={{ fontSize: 13, color: '#0F2A2E' }}>per month • no broker fee</p></div>
+        <div className="card card-pad" style={{ background: '#C48C4B' }}><p className="eyebrow" style={{ color: '#342F2A' }}>Cheapest Room</p><h1 style={{ marginTop: 8 }}>{houses.length ? `KSH ${Math.min(...houses.map(h => h.price)).toLocaleString()}` : '—'}</h1><p style={{ fontSize: 13, color: '#342F2A' }}>per month • no broker fee</p></div>
       </div>
 
       <h2 style={{ marginTop: 32 }}>My Bookings + Payments</h2>
@@ -80,7 +80,7 @@ export default function StudentDashboard() {
           <Link key={h.id} to={`/houses/${h.id}`} className="card">
             <img src={h.image} alt={h.title} style={{ width: '100%', height: 160, objectFit: 'cover' }} />
             <div className="card-pad">
-              <span className="pill" style={{ background: '#FFF4C4', color: '#0F2A2E' }}>KSH {h.price?.toLocaleString()} / month</span>
+              <span className="pill" style={{ background: '#F1E6D2', color: '#342F2A' }}>KSH {h.price?.toLocaleString()} / month</span>
               <h3 style={{ marginTop: 10 }}>{h.title}</h3>
               <p className="muted">{h.location} • {h.bedrooms}</p>
             </div>
@@ -94,7 +94,7 @@ export default function StudentDashboard() {
       </div>
       <div className="card card-pad" style={{ marginTop: 14 }}>
         {resources.slice(0, 3).map(r => (
-          <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #D8D3C8' }}>
+          <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #D9CEBF' }}>
             <div><b>{r.title}</b><p className="muted" style={{ margin: 0 }}>{r.course} • by {r.shared_by_name}</p></div>
             {r.link && <a href={r.link} target="_blank" rel="noreferrer" className="btn btn-outline" style={{ padding: '6px 12px' }}>Open →</a>}
           </div>

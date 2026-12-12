@@ -4,10 +4,13 @@ from .models import User, House, Booking, Message, Resource
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
-    list_display = ('username', 'email', 'role', 'phone', 'is_staff')
-    list_filter = ('role',)
+    list_display = ('username', 'email', 'role', 'phone', 'is_approved', 'is_staff')
+    list_filter = ('role', 'is_approved')
     fieldsets = UserAdmin.fieldsets + (
-        ('CampusNest', {'fields': ('role', 'admission', 'phone')}),
+        ('CampusNest', {'fields': (
+            'role', 'admission', 'phone', 'year_of_study', 'location',
+            'id_number', 'property_name', 'is_approved',
+        )}),
     )
 
 @admin.register(House)

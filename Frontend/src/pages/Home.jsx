@@ -35,7 +35,7 @@ export default function Home() {
             <Link key={h.id} to={`/houses/${h.id}`} className="card">
               <img src={h.image} alt={h.title} style={{ width: '100%', height: 180, objectFit: 'cover' }} />
               <div className="card-pad">
-                <span className="pill" style={{ background: '#FFF4C4', color: '#0F2A2E' }}>KSH {h.price?.toLocaleString()} / month</span>
+                <span className="pill" style={{ background: '#F1E6D2', color: '#342F2A' }}>KSH {h.price?.toLocaleString()} / month</span>
                 <h3 style={{ marginTop: 10 }}>{h.title}</h3>
                 <p className="muted">{h.location} • {h.bedrooms}</p>
               </div>

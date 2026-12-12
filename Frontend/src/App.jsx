@@ -9,6 +9,7 @@ import PostHouse from './pages/PostHouse';
 import CommunityChat from './pages/CommunityChat';
 import Resources from './pages/Resources';
 import Profile from './pages/Profile';
+import ProtectedRoute from './routes/ProtectedRoute';
 
 // Auth
 import StudentLogin from './pages/auth/StudentLogin';
@@ -35,7 +36,7 @@ export default function App() {
           <Route path="/houses/:id" element={<HouseDetails />} />
           <Route path="/resources" element={<Resources />} />
           <Route path="/chat" element={<CommunityChat />} />
-          <Route path="/post-house" element={<PostHouse />} />
+          <Route path="/post-house" element={<ProtectedRoute allowedRoles={['landlord']}><PostHouse /></ProtectedRoute>} />
           <Route path="/profile" element={<Profile />} />
 
           {/* Auth */}
@@ -46,9 +47,9 @@ export default function App() {
           <Route path="/admin/login" element={<AdminLogin />} />
 
           {/* Dashboards */}
-          <Route path="/student/dashboard" element={<StudentDashboard />} />
-          <Route path="/landlord/dashboard" element={<LandlordDashboard />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/student/dashboard" element={<ProtectedRoute allowedRoles={['student']}><StudentDashboard /></ProtectedRoute>} />
+          <Route path="/landlord/dashboard" element={<ProtectedRoute allowedRoles={['landlord']}><LandlordDashboard /></ProtectedRoute>} />
+          <Route path="/admin/dashboard" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
 
           {/* Fallback */}
           <Route path="*" element={
@@ -61,7 +62,7 @@ export default function App() {
         </Routes>
       </div>
 
-      <footer style={{ textAlign: 'center', padding: 24, borderTop: '1px solid #D8D3C8', color: '#3A4A4A', fontSize: 13, background: '#EAE7DE' }}>
+      <footer style={{ textAlign: 'center', padding: 24, borderTop: '1px solid #D9CEBF', color: '#70665D', fontSize: 13, background: '#ECE3D7' }}>
   CampusNest • Tom Mboya University • Homa Bay • Built by Collins Wawire
 </footer>
     </div>

@@ -23,14 +23,14 @@ export default function LandlordDashboard() {
   };
   const handleDelete = async (id) => { if (!confirm('Delete this house?')) return; await api.delete(`/houses/${id}/`); load(); };
 
-  const avatar = user?.profile_pic_url || user?.profile_pic || `https://ui-avatars.com/api/?name=${user?.username}&background=0F2A2E&color=fff&bold=true`;
+  const avatar = user?.profile_pic_url || user?.profile_pic || `https://ui-avatars.com/api/?name=${user?.username}&background=342F2A&color=fff&bold=true`;
   const pendingBookings = myBookings.filter(b => b.status === 'Pending').length;
 
   return (
     <div className="container" style={{ paddingTop: 32, paddingBottom: 48 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-          <img src={avatar} alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '2px solid #0F2A2E' }} />
+          <img src={avatar} alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '2px solid #342F2A' }} />
           <div>
             <p className="eyebrow">Landlord Dashboard • Homa Bay</p>
             <h1 style={{ marginTop: 6, fontSize: 36 }}>Hi {user?.first_name || user?.username} 🏠</h1>
@@ -43,7 +43,7 @@ export default function LandlordDashboard() {
       <div className="grid-3" style={{ marginTop: 24 }}>
         <div className="card card-pad"><p className="eyebrow">My Houses</p><h1 style={{ marginTop: 8 }}>{myHouses.length}</h1><p className="muted">Listed on CampusNest</p></div>
         <div className="card card-pad"><p className="eyebrow">Booking Requests</p><h1 style={{ marginTop: 8 }}>{myBookings.length}</h1><p className="muted">{pendingBookings} waiting for you</p></div>
-        <div className="card card-pad" style={{ background: '#1E7A4A', color: 'white' }}><p className="eyebrow" style={{ color: 'white' }}>Approved</p><h1 style={{ marginTop: 8 }}>{myHouses.filter(h => h.status === 'Approved').length}</h1><p style={{ fontSize: 13, opacity: 0.9 }}>Live for students to book</p></div>
+        <div className="card card-pad" style={{ background: '#5D6B50', color: 'var(--chalk)' }}><p className="eyebrow" style={{ color: 'var(--chalk)' }}>Approved</p><h1 style={{ marginTop: 8 }}>{myHouses.filter(h => h.status === 'Approved').length}</h1><p style={{ fontSize: 13, opacity: 0.9 }}>Live for students to book</p></div>
       </div>
 
       <h2 style={{ marginTop: 32 }}>My Houses</h2>
@@ -62,7 +62,7 @@ export default function LandlordDashboard() {
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <span className={`pill ${h.status === 'Approved' ? 'pill-approved' : h.status === 'Rejected' ? 'pill-rejected' : 'pill-pending'}`}>{h.status}</span>
-                <button onClick={() => handleDelete(h.id)} className="btn btn-link" style={{ color: '#C73B2B' }}>Delete</button>
+                <button onClick={() => handleDelete(h.id)} className="btn btn-link" style={{ color: '#A24F41' }}>Delete</button>
               </div>
             </div>
           ))}
@@ -73,7 +73,7 @@ export default function LandlordDashboard() {
       <div className="card card-pad" style={{ marginTop: 14 }}>
         {myBookings.length === 0 && <p className="muted">No booking requests yet.</p>}
         {myBookings.map(b => (
-          <div key={b.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: '12px 0', borderBottom: '1px solid #D8D3C8' }}>
+          <div key={b.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: '12px 0', borderBottom: '1px solid #D9CEBF' }}>
             <div>
               <div><b>{b.student_name}</b> → {b.house_title}</div>
               <small>Payment: <b>{b.payment_status || 'Unpaid'}</b> {b.mpesa_code && `• Code: ${b.mpesa_code}`} • {b.student_phone}</small>
@@ -81,7 +81,7 @@ export default function LandlordDashboard() {
             <div style={{ display: 'flex', gap: 8 }}>
               {b.payment_status === 'PendingVerification' && <button onClick={() => handleBooking(b.id, 'Approved')} className="btn btn-green" style={{ padding: '7px 12px' }}>Confirm Paid ✅</button>}
               <button onClick={() => handleBooking(b.id, 'Approved')} className="btn btn-outline" style={{ padding: '7px 12px' }}>Approve</button>
-              <button onClick={() => handleBooking(b.id, 'Rejected')} className="btn btn-link" style={{ color: '#C73B2B' }}>Reject</button>
+              <button onClick={() => handleBooking(b.id, 'Rejected')} className="btn btn-link" style={{ color: '#A24F41' }}>Reject</button>
             </div>
           </div>
         ))}

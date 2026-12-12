@@ -72,7 +72,9 @@ Structured Indexing: Filter resources by course, unit code, and academic year, c
 
 👥 User Roles & Permissions
 
-CampusNest utilizes a unified custom User model with role-based JWT authentication and strict server-side permission classes:
+CampusNest utilizes a unified custom User model with role-based, signed bearer-token authentication and server-side permissions. Newly registered students and landlords remain pending and cannot log in until an admin approves their account.
+
+Student registration collects full name, admission number, phone number, year of study, residence, email, and password. Landlord registration collects name, email, ID number, property name, residence, and password. Residence choices are populated from property locations already in the app.
 
 Role
 
@@ -82,21 +84,21 @@ Core Capabilities
 
 Student
 
-Admission Number + Password
+Admission Number + Password (admin approval required)
 
 Browse/book houses, pay rent via M-Pesa, buy/sell marketplace items, chat, suggest places, upload/download study resources.
 
 Landlord
 
-Email/Phone + Password
+Email + Password (admin approval required)
 
-Create/edit property listings, manage bookings/enquiries, track rent payments. (Requires Admin verification before listings go public).
+Create property listings, manage bookings/enquiries, and track rent payments. Account approval is required before login; new property listings also require admin approval.
 
 Admin
 
 Admin Credentials
 
-Verify landlord IDs, moderate listings/items/resources, resolve user reports, and monitor platform analytics.
+Verify student and landlord accounts (including landlord IDs), moderate property listings, and manage bookings.
 
 🛠 Technology Stack
 
@@ -114,7 +116,7 @@ Django 5, Django REST Framework (DRF), drf-spectacular (Swagger/OpenAPI), django
 
 Authentication
 
-djangorestframework-simplejwt (Custom dual-backend JWT auth)
+Django signed bearer tokens (24-hour expiry)
 
 Real-Time
 
@@ -182,13 +184,13 @@ Interactive Swagger documentation is available at /api/schema/swagger/ when the 
 
 Authentication & Users
 
-POST /api/auth/student/register/ & POST /api/auth/student/login/
+POST /api/auth/register/ — Register as a student or landlord; new accounts are pending admin approval.
 
-POST /api/auth/landlord/register/ & POST /api/auth/landlord/login/
+POST /api/auth/login/ — Authenticate with admission number (student) or email (landlord); returns a signed bearer token after approval.
 
-POST /api/auth/refresh/ & POST /api/auth/password-reset/
+GET /api/auth/me/ — Return the authenticated user's profile.
 
-GET / PATCH /api/users/me/
+GET /api/users/ — Admin-only account list. POST /api/users/{id}/approve/ approves a pending student or landlord.
 
 Housing & Bookings
 
@@ -318,7 +320,7 @@ CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name
 
 Payment Integrity: Client-side payment statuses are never trusted; all transactions are verified via server-to-server M-Pesa callbacks wrapped in transaction.atomic().
 
-Data Privacy: Landlord National ID numbers are strictly hidden from public endpoints. Personal contact details are only revealed after a booking or chat is initiated.
+Data Privacy: Landlord ID numbers are only returned through admin account endpoints and are excluded from self-service profile responses.
 
 Abuse Prevention: Login endpoints enforce rate limiting (5 attempts/minute) with generic error messages, alongside strict file-type/size validation for uploads.
 

@@ -12,7 +12,7 @@ export default function AdminLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault(); setError('');
     try { await login(username, password, 'admin'); navigate('/admin/dashboard'); }
-    catch (err) { setError(err.message || 'Login failed — are you admin?'); }
+    catch (err) { setError(err.response?.data?.error || err.message || 'Login failed — are you admin?'); }
   };
 
   return (
@@ -25,7 +25,7 @@ export default function AdminLogin() {
         <div><label className="label">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} required className="input" placeholder="••••••••" /></div>
         {error && <p className="error-text">{error}</p>}
         <button type="submit" className="btn btn-dark" style={{ width: '100%' }}>Login as Admin →</button>
-        <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Not admin? <Link to="/" style={{ color: '#0F2A2E', fontWeight: 700 }}>Go Home</Link></p>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Not admin? <Link to="/" style={{ color: '#342F2A', fontWeight: 700 }}>Go Home</Link></p>
       </form>
     </div>
   );

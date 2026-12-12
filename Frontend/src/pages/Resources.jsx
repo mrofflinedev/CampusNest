@@ -32,7 +32,7 @@ export default function Resources() {
           <div><label className="label">Title</label><input placeholder="e.g. ICT 101 Past Paper" value={form.title} onChange={e => setForm({...form, title: e.target.value})} required className="input" /></div>
           <div><label className="label">Course</label><input placeholder="e.g. ICT 101" value={form.course} onChange={e => setForm({...form, course: e.target.value})} required className="input" /></div>
           <div><label className="label">Link (Drive / PDF)</label><input placeholder="https://..." value={form.link} onChange={e => setForm({...form, link: e.target.value})} className="input" /></div>
-          {msg && <p style={{ color: '#1E7A4A', fontWeight: 600 }}>{msg}</p>}
+          {msg && <p style={{ color: '#5D6B50', fontWeight: 600 }}>{msg}</p>}
           <button type="submit" className="btn btn-green" style={{ width: '100%' }}>Share Resource →</button>
           {!user && <p className="muted" style={{ fontSize: 12, textAlign: 'center' }}>Login to share</p>}
         </form>

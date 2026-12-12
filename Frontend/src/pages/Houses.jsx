@@ -40,9 +40,9 @@ export default function Houses() {
             onClick={() => setFilter(f)}
             className="btn"
             style={{
-              background: filter === f ? '#0F2A2E' : 'white',
-              color: filter === f ? 'white' : '#0F2A2E',
-              border: '1px solid #0F2A2E',
+              background: filter === f ? '#342F2A' : 'var(--chalk)',
+              color: filter === f ? 'var(--chalk)' : '#342F2A',
+              border: '1px solid #342F2A',
               padding: '10px 16px'
             }}
           >{f}</button>
@@ -64,7 +64,7 @@ export default function Houses() {
             <img src={h.image} alt={h.title} style={{ width: '100%', height: 190, objectFit: 'cover' }} />
             <div className="card-pad">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="pill" style={{ background: '#FFF4C4', color: '#0F2A2E' }}>KSH {h.price?.toLocaleString()} / month</span>
+                <span className="pill" style={{ background: '#F1E6D2', color: '#342F2A' }}>KSH {h.price?.toLocaleString()} / month</span>
                 <span className="pill pill-approved">● Available</span>
               </div>
               <h3 style={{ marginTop: 12 }}>{h.title}</h3>
